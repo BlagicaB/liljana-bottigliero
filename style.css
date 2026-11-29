@@ -74,6 +74,8 @@ h3 a:hover { color: var(--red); }
 .index a { text-decoration: none; }
 .index a:hover { color: var(--red); }
 .contact { font: 400 .84rem/1.5 var(--sans); word-break: break-word; }
+.acad { font: 400 .86rem/1.5 var(--sans); margin: 0 0 .7rem; }
+.acad b { font-size: 1rem; color: var(--ink); }
 
 /* section pages */
 .sec { margin-top: 3.4rem; scroll-margin-top: 3rem; }
