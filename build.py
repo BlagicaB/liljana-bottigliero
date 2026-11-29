@@ -1,5 +1,5 @@
 """Generates index.html for liljanabottigliero.com from the content scraped off the Wix site."""
-import html, sys, json
+import datetime, glob, html, json, os, sys
 
 OUT = sys.argv[1]
 NP = "https://northpointenow.org/"
@@ -105,10 +105,40 @@ person = {
   "knowsAbout": ["Journalism", "Digital media", "Infographics", "Photography", "Editorial writing"],
 }
 
+score_rows = "\n".join(
+    f'        <tr><td>{y}</td><td><span class="place">MIPA, {p.replace("Honorable Mention", "Hon. Mention")}</span>{e(c)}</td></tr>'
+    for y, p, c in AWARDS)
+
+today = datetime.date.today()
+season = {12: "Winter", 1: "Winter", 2: "Winter", 3: "Spring", 4: "Spring", 5: "Spring",
+          6: "Summer", 7: "Summer", 8: "Summer"}.get(today.month, "Fall")
+edition = f"{season} {today.year}"
+
+
+def latest_post():
+    posts = []
+    for path in glob.glob("posts/*.txt"):
+        meta_txt = open(path, encoding="utf-8").read().split("\n---\n", 1)[0]
+        meta = dict(line.split(": ", 1) for line in meta_txt.strip().splitlines())
+        meta["slug"] = os.path.splitext(os.path.basename(path))[0]
+        posts.append(meta)
+    if not posts:
+        return ""
+    p = max(posts, key=lambda m: m["date"])
+    return f'''<article class="story">
+      <p class="kicker">From the Blog</p>
+      <h3><a href="/blog/{p['slug']}/">{e(p['title'])}</a></h3>
+      <p>{e(p['description'])}</p>
+      <a class="more" href="/blog/">More writing, D1</a>
+    </article>'''
+
+
 page = open(sys.argv[2]).read()
 page = (page.replace("{{FRESHMAN}}", fr).replace("{{SOPHOMORE}}", so)
             .replace("{{FILTERS}}", filters).replace("{{AWARDS}}", awards)
             .replace("{{COUNT}}", str(len(WORKS)))
+            .replace("{{SCORE_ROWS}}", score_rows).replace("{{EDITION}}", edition)
+            .replace("{{LATEST_POST}}", latest_post())
             .replace("{{JSONLD}}", json.dumps(person, indent=2)))
 open(OUT, "w").write(page)
 print("wrote", OUT, len(page))
